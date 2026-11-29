@@ -53,6 +53,24 @@ spec:
             origin: lab
           annotations:
             summary: NAS snapshot metrics missing (textfile cron not writing)
+        # Fed by machines/truenas/offsite.sh, daily at 02:00; written only when
+        # every dataset and zvol made it.
+        - alert: NasOffsiteStale
+          expr: time() - nas_offsite_last_success_timestamp_seconds{job="nas"} > 93600
+          for: 15m
+          labels:
+            severity: warning
+            origin: lab
+          annotations:
+            summary: "No successful off-site backup for {{ $value | humanizeDuration }}"
+        - alert: NasOffsiteMetricsAbsent
+          expr: absent(nas_offsite_last_success_timestamp_seconds{job="nas"})
+          for: 26h
+          labels:
+            severity: warning
+            origin: lab
+          annotations:
+            summary: NAS off-site metric missing (offsite.sh never succeeded)
         # The driver refuses to delete a zvol whose snapshots still inherit
         # democratic-csi:managed_resource=true; the NAS cron flips it hourly.
         - alert: PersistentVolumeStuckReleased
