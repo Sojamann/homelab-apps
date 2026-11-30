@@ -149,11 +149,32 @@
       ]
     },
     {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Temperatures",
+      "description": "CPU package and hottest core per host, from coretemp. No disk temps: the host exposes none to hwmon.",
+      "gridPos": { "x": 0, "y": 22, "w": 24, "h": 8 },
+      "datasource": { "type": "victoriametrics-metrics-datasource", "uid": "victoriametrics" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "custom": { "fillOpacity": 10, "showPoints": "never" },
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 70 }, { "color": "red", "value": 85 } ] }
+        },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        { "refId": "A", "legendFormat": "{{node}} package", "expr": "node_hwmon_temp_celsius{job=\"proxmox\"} * on (instance, chip, sensor) group_left () node_hwmon_sensor_label{job=\"proxmox\", label=~\"Package.*\"}" },
+        { "refId": "B", "legendFormat": "{{node}} hottest core", "expr": "max by (node) (node_hwmon_temp_celsius{job=\"proxmox\"} * on (instance, chip, sensor) group_left () node_hwmon_sensor_label{job=\"proxmox\", label=~\"Core.*\"})" }
+      ]
+    },
+    {
       "id": 7,
       "type": "table",
       "title": "Guests",
       "description": "Every VM and container the cluster knows. Memory is what the guest agent reports, so a guest without one reads high.",
-      "gridPos": { "x": 0, "y": 22, "w": 24, "h": 10 },
+      "gridPos": { "x": 0, "y": 30, "w": 24, "h": 10 },
       "datasource": { "type": "victoriametrics-metrics-datasource", "uid": "victoriametrics" },
       "fieldConfig": {
         "defaults": {},

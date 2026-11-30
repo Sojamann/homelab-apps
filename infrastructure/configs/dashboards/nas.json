@@ -137,6 +137,29 @@
         { "refId": "A", "legendFormat": "{{device}} rx", "expr": "rate(node_network_receive_bytes_total{job=\"nas\", device=~\"en.*|eth.*\"}[$__rate_interval])" },
         { "refId": "B", "legendFormat": "{{device}} tx", "expr": "rate(node_network_transmit_bytes_total{job=\"nas\", device=~\"en.*|eth.*\"}[$__rate_interval])" }
       ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Temperatures",
+      "description": "CPU (k10temp Tctl), NVMe and SATA drives, NICs (hotter of PHY/MAC).",
+      "gridPos": { "x": 0, "y": 22, "w": 24, "h": 8 },
+      "datasource": { "type": "victoriametrics-metrics-datasource", "uid": "victoriametrics" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "custom": { "fillOpacity": 10, "showPoints": "never" },
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 70 }, { "color": "red", "value": 85 } ] }
+        },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        { "refId": "A", "legendFormat": "CPU", "expr": "node_hwmon_temp_celsius{job=\"nas\", sensor=\"temp1\"} * on (instance, chip) group_left () node_hwmon_chip_names{job=\"nas\", chip_name=\"k10temp\"}" },
+        { "refId": "B", "legendFormat": "{{chip}}", "expr": "node_hwmon_temp_celsius{job=\"nas\", chip=~\"nvme_.*\", sensor=\"temp1\"}" },
+        { "refId": "C", "legendFormat": "{{disk}}", "expr": "label_replace(node_hwmon_temp_celsius{job=\"nas\", chip=~\"target.*\"}, \"disk\", \"sata$1\", \"chip\", \"target([0-9]+):.*\")" },
+        { "refId": "D", "legendFormat": "{{chip_name}}", "expr": "max by (chip_name) (node_hwmon_temp_celsius{job=\"nas\"} * on (instance, chip) group_left (chip_name) node_hwmon_chip_names{job=\"nas\", chip_name=~\"en.*\"})" }
+      ]
     }
   ]
 }
