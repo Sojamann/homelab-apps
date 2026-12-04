@@ -307,7 +307,7 @@ spec:
       # stateless). Unreachable grafana.com -> no datasources at all.
       plugins:
         # renovate: datasource=custom.grafana-plugins depName=victoriametrics-metrics-datasource
-        - victoriametrics-metrics-datasource@1.0.1
+        - victoriametrics-metrics-datasource@1.0.3
         # renovate: datasource=custom.grafana-plugins depName=victoriametrics-logs-datasource
         - victoriametrics-logs-datasource@0.34.0
       # 400Mi was ~200KiB under the peak: constant GC, health checks timing
