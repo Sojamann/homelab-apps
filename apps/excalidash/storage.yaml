@@ -1,0 +1,14 @@
+# The SQLite db: drawings (scenes and their images), collections, users,
+# shares. On `fast`, as SQLite wants a block device. The entrypoint also
+# writes `.jwt_secret` / `.csrf_secret` here (see backend.yaml).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: excalidash-data
+  namespace: excalidash
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: fast
+  resources:
+    requests:
+      storage: 1Gi

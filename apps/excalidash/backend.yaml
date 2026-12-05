@@ -1,0 +1,170 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: excalidash-backend
+  namespace: excalidash
+spec:
+  replicas: 1
+  # SQLite has one writer, and the data volume is RWO.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: excalidash-backend
+  template:
+    metadata:
+      labels:
+        app: excalidash-backend
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      # The image's user `nodejs`. Started as non-root, the entrypoint skips
+      # its chown + su-exec.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+
+      # Read-only root, but the entrypoint (`set -e`) rewrites inside the image:
+      # `rm -rf /app/dist/generated` + `mkdir` + `cp` of the prebuilt Prisma
+      # client, then `chmod 755 /app/uploads`. An emptyDir *at*
+      # /app/dist/generated would not do -- `rm -rf` of a mountpoint ends in
+      # rmdir() = EBUSY, and busybox `-f` only forgives ENOENT. Nor a bare
+      # emptyDir at /app/uploads: its root is the kubelet's, and chmod by a
+      # non-owner is EPERM. So this copies /app/dist into an emptyDir and
+      # pre-creates `uploads/` there as uid 1001; the main container mounts
+      # both as subPaths. Same image, so Renovate bumps both lines together.
+      initContainers:
+        - name: prepare
+          image: docker.io/zimengxiong/excalidash-backend:0.7.0
+          command:
+            - sh
+            - -c
+            - mkdir -p /runtime/dist /runtime/uploads && cp -R /app/dist/. /runtime/dist/
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+          volumeMounts:
+            - name: runtime
+              mountPath: /runtime
+
+      containers:
+        - name: backend
+          image: docker.io/zimengxiong/excalidash-backend:0.7.0
+          ports:
+            - name: http
+              containerPort: 8000
+          # OIDC_CLIENT_ID, OIDC_CLIENT_SECRET
+          envFrom:
+            - secretRef:
+                name: excalidash
+          env:
+            - name: PORT
+              value: "8000"
+            - name: NODE_ENV
+              value: production
+            - name: DATABASE_PROVIDER
+              value: sqlite
+            - name: DATABASE_URL
+              value: file:/app/prisma/dev.db
+            # Behind the Gateway's Envoy and the frontend's nginx: without it
+            # the app sees plain http, and OIDC redirects and secure cookies
+            # break. Upstream defaults to false.
+            - name: TRUST_PROXY
+              value: "true"
+            # CORS allowlist, and turns on the http -> https redirect.
+            - name: FRONTEND_URL
+              value: https://draw.${app_domain}
+            # SSO only; who gets in is the Pocket ID client's allowed groups.
+            - name: AUTH_MODE
+              value: oidc_enforced
+            - name: OIDC_PROVIDER_NAME
+              value: Pocket ID
+            - name: OIDC_ISSUER_URL
+              value: https://login.${app_domain}
+            - name: OIDC_REDIRECT_URI
+              value: https://draw.${app_domain}/api/auth/oidc/callback
+            # `groups` makes Pocket ID send the claim; with admin groups set,
+            # the role is re-synced from it on every login.
+            - name: OIDC_SCOPES
+              value: openid profile email groups
+            - name: OIDC_ADMIN_GROUPS
+              value: admins
+            # Outbound calls the network policy would drop anyway: the GitHub
+            # update check (Renovate does that) and Prisma's telemetry.
+            - name: UPDATE_CHECK_OUTBOUND
+              value: "false"
+            - name: CHECKPOINT_DISABLE
+              value: "1"
+
+          # Runs migrations before it listens.
+          startupProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 5
+            failureThreshold: 24
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 30
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 30
+            failureThreshold: 5
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+
+          resources:
+            requests:
+              cpu: 20m
+              memory: 128Mi
+
+          # JWT_SECRET / CSRF_SECRET are unset on purpose: the entrypoint
+          # generates them once into /app/prisma/.jwt_secret / .csrf_secret
+          # (mode 600) and reuses them. Lost volume = everyone logs in again.
+          volumeMounts:
+            - name: data
+              mountPath: /app/prisma
+            - name: runtime
+              mountPath: /app/dist
+              subPath: dist
+            - name: runtime
+              mountPath: /app/uploads
+              subPath: uploads
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: excalidash-data
+        - name: runtime
+          emptyDir:
+            sizeLimit: 512Mi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: excalidash-backend
+  namespace: excalidash
+spec:
+  selector:
+    app: excalidash-backend
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http

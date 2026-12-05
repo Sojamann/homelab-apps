@@ -1,0 +1,85 @@
+# Explicit allow-lists, both directions: a pod a policy selects is
+# default-deny for each direction the policy covers (`enableDefaultDeny`, set
+# here only to say so). Stateful: replies to an allowed connection pass, so
+# denying egress only stops connections the pod opens itself. Kubelet probes
+# come from the host and are allowed by Cilium regardless.
+#
+# Frontend: in from the Gateway, out to DNS and the backend.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: excalidash-frontend
+  namespace: excalidash
+spec:
+  endpointSelector:
+    matchLabels:
+      app: excalidash-frontend
+  enableDefaultDeny:
+    ingress: true
+    egress: true
+  ingress:
+    # Cilium's Gateway is Envoy inside Cilium: its traffic carries the
+    # reserved `ingress` identity. A selector on the `gateway` namespace
+    # would match nothing.
+    - fromEntities: [ingress]
+      toPorts:
+        - ports:
+            - { port: "8080", protocol: TCP }
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - { port: "53", protocol: UDP }
+            - { port: "53", protocol: TCP }
+    - toEndpoints:
+        - matchLabels:
+            app: excalidash-backend
+      toPorts:
+        - ports:
+            - { port: "8000", protocol: TCP }
+---
+# Backend: in from the frontend only, out to DNS and Pocket ID. Nothing else:
+# no internet, LAN, NAS or other namespaces.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: excalidash-backend
+  namespace: excalidash
+spec:
+  endpointSelector:
+    matchLabels:
+      app: excalidash-backend
+  enableDefaultDeny:
+    ingress: true
+    egress: true
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app: excalidash-frontend
+      toPorts:
+        - ports:
+            - { port: "8000", protocol: TCP }
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - { port: "53", protocol: UDP }
+            - { port: "53", protocol: TCP }
+    # OIDC is server-side too: discovery, token exchange, signing keys, all at
+    # login.<app_domain>, which resolves to the Gateway VIP.
+    # UNTESTED: with kubeProxyReplacement and Cilium's own Gateway the VIP may
+    # be translated before policy sees it, and the right peer may instead be
+    # `toEntities: [ingress]` or a `toEndpoints` on Pocket ID. If SSO login
+    # fails with a connect error/timeout, this rule is the suspect -- see the
+    # workload page's test steps.
+    - toCIDR:
+        - 10.212.4.200/32
+      toPorts:
+        - ports:
+            - { port: "443", protocol: TCP }

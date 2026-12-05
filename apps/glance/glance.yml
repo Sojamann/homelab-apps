@@ -13,6 +13,10 @@ pages:
             groups:
               - title: Apps
                 links:
+                  - title: ExcaliDash
+                    description: Household whiteboards
+                    icon: mdi:draw
+                    url: https://draw.${app_domain}
                   - title: Home Assistant
                     description: Home automation
                     icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@104a791794ef68b31bfecac676ddace8c223fd27/svg/home-assistant.svg

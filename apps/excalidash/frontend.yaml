@@ -1,0 +1,81 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: excalidash-frontend
+  namespace: excalidash
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: excalidash-frontend
+  template:
+    metadata:
+      labels:
+        app: excalidash-frontend
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      # nginx-unprivileged's `nginx` user.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+        # Upstream's nginx.conf also listens on :80; with every capability
+        # dropped that bind needs this (a safe sysctl, allowed by `restricted`).
+        sysctls:
+          - name: net.ipv4.ip_unprivileged_port_start
+            value: "0"
+      containers:
+        - name: frontend
+          image: docker.io/zimengxiong/excalidash-frontend:0.7.0
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            # host:port of the backend Service. The entrypoint renders it into
+            # /tmp/nginx.conf; nginx resolves it once, at start.
+            - name: BACKEND_URL
+              value: excalidash-backend:8000
+
+          readinessProbe:
+            httpGet: { path: /, port: http }
+            periodSeconds: 30
+          livenessProbe:
+            httpGet: { path: /, port: http }
+            periodSeconds: 30
+            failureThreshold: 5
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+
+          # The rendered nginx.conf, the pid file and every temp path.
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: excalidash-frontend
+  namespace: excalidash
+spec:
+  selector:
+    app: excalidash-frontend
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

@@ -76,6 +76,14 @@
       "groupName": "immich"
     },
     {
+      "description": "ExcaliDash's backend and frontend are released together under one tag: one PR for both",
+      "matchPackageNames": [
+        "docker.io/zimengxiong/excalidash-backend",
+        "docker.io/zimengxiong/excalidash-frontend"
+      ],
+      "groupName": "excalidash"
+    },
+    {
       "description": "`<postgres>-<vectorchord>`: the docker scheme reads the VectorChord part as a fixed suffix",
       "matchPackageNames": [
         "ghcr.io/tensorchord/cloudnative-vectorchord"

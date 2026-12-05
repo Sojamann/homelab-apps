@@ -1,0 +1,14 @@
+# Third-party app, lower trust than core infra: the namespace refuses any pod
+# that is not `restricted` (non-root, no capabilities, seccomp, no host
+# anything), instead of trusting the manifests to stay that way.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: excalidash
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/warn-version: latest
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/audit-version: latest
