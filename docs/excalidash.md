@@ -23,7 +23,7 @@ graph TD
 
   HR -.->|parentRef| GW["Gateway lab<br/>platform layer"]
   BAO["OpenBao<br/>kv/excalidash/app"] -.->|ClusterSecretStore openbao| ES
-  BE -.->|"OIDC, :443 via 10.212.4.200"| PID["Pocket ID<br/>login.&lt;app_domain&gt;"]
+  BE -.->|"OIDC, :443 via the Gateway"| PID["Pocket ID<br/>login.&lt;app_domain&gt;"]
   DATA -.-> SNAP["NAS<br/>fast/k8s-csi/vols<br/>hourly + daily snapshots"]
 
   classDef ext fill:#eee,stroke:#999,stroke-dasharray:3 3;
@@ -53,7 +53,7 @@ Why it looks like this:
 - **Pinned tags**, both images on the same release; Renovate bumps them in
   one grouped PR.
 - **Network policy** (`networkpolicy.yaml`): the first per-app policy in the
-  lab. Design and the untested Pocket ID rule:
+  lab. Design and the Gateway egress rule:
   [Networking](../../docs/src/networking.md#app-network-policies).
 
 Pocket ID client, users, restore, tests: [ExcaliDash](../../docs/src/workloads/excalidash.md).

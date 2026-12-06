@@ -72,14 +72,11 @@ spec:
             - { port: "53", protocol: UDP }
             - { port: "53", protocol: TCP }
     # OIDC is server-side too: discovery, token exchange, signing keys, all at
-    # login.<app_domain>, which resolves to the Gateway VIP.
-    # UNTESTED: with kubeProxyReplacement and Cilium's own Gateway the VIP may
-    # be translated before policy sees it, and the right peer may instead be
-    # `toEntities: [ingress]` or a `toEndpoints` on Pocket ID. If SSO login
-    # fails with a connect error/timeout, this rule is the suspect -- see the
-    # workload page's test steps.
-    - toCIDR:
-        - 10.212.4.200/32
+    # login.<app_domain>, i.e. through the Gateway. Cilium's Envoy re-checks a
+    # pod's egress against the reserved `ingress` identity, not the VIP: a
+    # `toCIDR` on 10.212.4.200 connects, then Envoy answers
+    # `403 Access denied`.
+    - toEntities: [ingress]
       toPorts:
         - ports:
             - { port: "443", protocol: TCP }
