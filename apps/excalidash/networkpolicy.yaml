@@ -72,11 +72,15 @@ spec:
             - { port: "53", protocol: UDP }
             - { port: "53", protocol: TCP }
     # OIDC is server-side too: discovery, token exchange, signing keys, all at
-    # login.<app_domain>, i.e. through the Gateway. Cilium's Envoy re-checks a
-    # pod's egress against the reserved `ingress` identity, not the VIP: a
-    # `toCIDR` on 10.212.4.200 connects, then Envoy answers
-    # `403 Access denied`.
-    - toEntities: [ingress]
+    # login.<app_domain>, i.e. through the Gateway. Cilium's Envoy enforces a
+    # pod's egress against the backend the HTTPRoute picks -- Pocket ID's pod
+    # on its pod port -- not the address dialled: rules on the VIP (`toCIDR`)
+    # or on `toEntities: [ingress]` both get Envoy's `403 Access denied`.
+    # https://github.com/cilium/cilium/issues/47617
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: pocket-id
+            app: pocket-id
       toPorts:
         - ports:
-            - { port: "443", protocol: TCP }
+            - { port: "1411", protocol: TCP }
