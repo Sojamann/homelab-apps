@@ -28,6 +28,7 @@ graph TD
   APPS -->|applies| DH["dhs<br/>./apps/dhs<br/>prune - wait"]
   APPS -->|applies| EX["excalidash<br/>./apps/excalidash<br/>prune - wait"]
   APPS -->|applies| GL["glance<br/>./apps/glance<br/>prune - wait"]
+  APPS -->|applies| HL["household-ledger<br/>./apps/household-ledger<br/>prune - wait"]
   APPS -->|applies| IM["immich<br/>./apps/immich<br/>prune - wait"]
   APPS -->|applies| KB["kassenbuch<br/>./apps/kassenbuch<br/>prune - wait"]
   APPS -->|applies| ML["mealie<br/>./apps/mealie<br/>prune - wait"]
@@ -78,6 +79,7 @@ lives in its own namespace together with its secrets and storage.
 | dhs                | Db dump + scrape of the DHS box, over the tailnet | --                 | [link](./docs/dhs.md)                |
 | excalidash         | Whiteboards (Excalidraw)       | `draw.<app_domain>`         | [link](./docs/excalidash.md)         |
 | glance             | Lab start page, release feed   | `dash.<app_domain>`         | [link](./docs/glance.md)             |
+| household-ledger   | Household expenses and balances | `ledger.<app_domain>`      | [link](./docs/household-ledger.md)   |
 | immich             | Photos: phone backup, faces, search | `photos.<app_domain>`  | [link](./docs/immich.md)             |
 | kassenbuch         | Kassenbuch of the Verein       | `kassenbuch.<app_domain>`   | [link](./docs/kassenbuch.md)         |
 | mealie             | Recipes, meal plan, shopping list | `recipes.<app_domain>` | [link](./docs/mealie.md)             |

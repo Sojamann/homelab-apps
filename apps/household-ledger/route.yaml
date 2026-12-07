@@ -1,0 +1,16 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: household-ledger
+  namespace: household-ledger
+spec:
+  parentRefs:
+    - name: lab
+      namespace: gateway
+      sectionName: https
+  hostnames:
+    - ledger.${app_domain}
+  rules:
+    - backendRefs:
+        - name: household-ledger
+          port: 3000

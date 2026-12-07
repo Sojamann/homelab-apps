@@ -21,6 +21,10 @@ pages:
                     description: Home automation
                     icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@104a791794ef68b31bfecac676ddace8c223fd27/svg/home-assistant.svg
                     url: http://ha.${lab_domain}:8123
+                  - title: Household Ledger
+                    description: Household expenses
+                    icon: mdi:scale-balance
+                    url: https://ledger.${app_domain}
                   - title: Immich
                     description: Household photos
                     icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@104a791794ef68b31bfecac676ddace8c223fd27/svg/immich.svg

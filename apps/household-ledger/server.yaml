@@ -1,0 +1,93 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: household-ledger
+  namespace: household-ledger
+spec:
+  replicas: 1
+  # SQLite has one writer.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: household-ledger
+  template:
+    metadata:
+      labels:
+        app: household-ledger
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: household-ledger
+          image: registry.${app_domain}/household-ledger:0.2.0
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          ports:
+            - name: http
+              containerPort: 3000
+          # OIDC_CLIENT_ID, OIDC_CLIENT_SECRET
+          envFrom:
+            - secretRef:
+                name: household-ledger
+          env:
+            # CSRF origin and the OIDC redirect (`<ORIGIN>/auth/callback`).
+            - name: ORIGIN
+              value: https://ledger.${app_domain}
+            - name: OIDC_ISSUER
+              value: https://login.${app_domain}
+            - name: OIDC_ALLOWED_GROUPS
+              value: admins,household
+            # Recomputed at every login.
+            - name: OIDC_ADMIN_GROUPS
+              value: admins
+
+          # /healthz runs a query, so it also covers the migrations applied on
+          # start.
+          startupProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 5
+            failureThreshold: 24
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 30
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 30
+            failureThreshold: 5
+
+          resources:
+            requests:
+              cpu: 20m
+              memory: 128Mi
+
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: household-ledger-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: household-ledger
+  namespace: household-ledger
+spec:
+  selector:
+    app: household-ledger
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http

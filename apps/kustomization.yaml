@@ -7,6 +7,7 @@ resources:
   - dhs.yaml
   - excalidash.yaml
   - glance.yaml
+  - household-ledger.yaml
   - immich.yaml
   - kassenbuch.yaml
   - mealie.yaml

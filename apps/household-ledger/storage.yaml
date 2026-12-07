@@ -1,0 +1,15 @@
+# All of /data -- just the SQLite db -- on `bulk`, like the supplement tracker:
+# one pod on one node, NFSv4.1 with its own locking, and a ZFS snapshot catches
+# db and -wal together.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: household-ledger-data
+  namespace: household-ledger
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: bulk
+  resources:
+    # A label -- NFS directory, not enforced.
+    requests:
+      storage: 1Gi
