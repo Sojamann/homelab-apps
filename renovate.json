@@ -61,6 +61,13 @@
   },
   "packageRules": [
     {
+      "description": "Forgejo stays on its LTS line (15.x); the next LTS is a manual bump (lab docs/src/workloads/forgejo.md)",
+      "matchPackageNames": [
+        "codeberg.org/forgejo/forgejo"
+      ],
+      "allowedVersions": "/^15\\./"
+    },
+    {
       "description": "Nextcloud cannot skip a major: one major per PR, merged in order (lab docs/src/maintenance.md)",
       "matchPackageNames": [
         "docker.io/library/nextcloud"

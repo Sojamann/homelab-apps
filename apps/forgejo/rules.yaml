@@ -1,0 +1,18 @@
+# `origin: lab` -- see infrastructure/configs/proxmox/rules.yaml.
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: forgejo
+  namespace: monitoring
+spec:
+  groups:
+    - name: forgejo
+      rules:
+        - alert: ForgejoDown
+          expr: up{job="forgejo"} == 0
+          for: 10m
+          labels:
+            severity: warning
+            origin: lab
+          annotations:
+            summary: Forgejo /metrics unreachable

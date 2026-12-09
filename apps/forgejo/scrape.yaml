@@ -1,0 +1,17 @@
+# Forgejo's /metrics, no token: in-cluster only by policy, though the route
+# also serves it to LAN and tailnet (counts only).
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMScrapeConfig
+metadata:
+  name: forgejo
+  namespace: monitoring
+spec:
+  # No jobName on a VMScrapeConfig, see infrastructure/configs/nas/scrape.yaml.
+  relabelConfigs:
+    - targetLabel: job
+      replacement: forgejo
+    - targetLabel: instance
+      replacement: forgejo
+  staticConfigs:
+    - targets:
+        - forgejo.forgejo.svc.cluster.local:3000

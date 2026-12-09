@@ -1,0 +1,113 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forgejo
+  namespace: forgejo
+spec:
+  replicas: 1
+  # SQLite has one writer, and the data volume is RWO.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: forgejo
+  template:
+    metadata:
+      labels:
+        app: forgejo
+    spec:
+      enableServiceLinks: false
+      # The rootless image runs as git (1000).
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # Same image and env as main: migrate, break-glass user, Pocket ID
+        # source -- config/setup.sh.
+        - name: setup
+          image: codeberg.org/forgejo/forgejo:15.0.12-rootless
+          args: ["/bin/sh", "/setup/setup.sh"]
+          envFrom: &envFrom
+            - configMapRef:
+                name: forgejo-env
+            - secretRef:
+                name: forgejo
+          env:
+            - name: BREAKGLASS_EMAIL
+              value: breakglass@${app_domain}
+            - name: OIDC_DISCOVERY_URL
+              value: https://login.${app_domain}/.well-known/openid-configuration
+          securityContext: &containerSecurity
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/gitea
+            - name: config
+              mountPath: /etc/gitea
+            - name: setup
+              mountPath: /setup
+              readOnly: true
+      containers:
+        - name: forgejo
+          image: codeberg.org/forgejo/forgejo:15.0.12-rootless
+          ports:
+            - name: http
+              containerPort: 3000
+          envFrom: *envFrom
+
+          startupProbe:
+            httpGet: { path: /api/healthz, port: http }
+            periodSeconds: 5
+            failureThreshold: 24
+          readinessProbe:
+            httpGet: { path: /api/healthz, port: http }
+            periodSeconds: 30
+          livenessProbe:
+            httpGet: { path: /api/healthz, port: http }
+            periodSeconds: 30
+            failureThreshold: 5
+
+          securityContext: *containerSecurity
+
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/gitea
+            - name: config
+              mountPath: /etc/gitea
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: forgejo-data
+        # app.ini: rebuilt from env at every start, so not state.
+        - name: config
+          emptyDir: {}
+        - name: setup
+          configMap:
+            name: forgejo-setup
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: forgejo
+  namespace: forgejo
+spec:
+  selector:
+    app: forgejo
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http

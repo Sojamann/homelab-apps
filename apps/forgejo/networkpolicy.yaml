@@ -1,0 +1,56 @@
+# Allow-lists both ways; background in docs/src/networking.md
+# (#app-network-policies). In from the Gateway and VMAgent; out to DNS, Pocket
+# ID and github.com (pull mirrors). Nothing else.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: forgejo
+  namespace: forgejo
+spec:
+  endpointSelector:
+    matchLabels:
+      app: forgejo
+  enableDefaultDeny:
+    ingress: true
+    egress: true
+  ingress:
+    - fromEntities: [ingress]
+      toPorts:
+        - ports:
+            - { port: "3000", protocol: TCP }
+    # /metrics, see scrape.yaml.
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: monitoring
+            app.kubernetes.io/name: vmagent
+      toPorts:
+        - ports:
+            - { port: "3000", protocol: TCP }
+  egress:
+    # The DNS rule routes lookups through Cilium's DNS proxy, which is how
+    # `toFQDNs` below learns github.com's addresses.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - { port: "53", protocol: UDP }
+            - { port: "53", protocol: TCP }
+          rules:
+            dns:
+              - matchPattern: "*"
+    # Envoy checks egress through the Gateway against the route's backend:
+    # the Pocket ID pod on its pod port.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: pocket-id
+            app: pocket-id
+      toPorts:
+        - ports:
+            - { port: "1411", protocol: TCP }
+    - toFQDNs:
+        - matchName: github.com
+      toPorts:
+        - ports:
+            - { port: "443", protocol: TCP }

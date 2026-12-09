@@ -27,6 +27,7 @@ graph TD
 
   APPS -->|applies| DH["dhs<br/>./apps/dhs<br/>prune - wait"]
   APPS -->|applies| EX["excalidash<br/>./apps/excalidash<br/>prune - wait"]
+  APPS -->|applies| FJ["forgejo<br/>./apps/forgejo<br/>prune - wait"]
   APPS -->|applies| GL["glance<br/>./apps/glance<br/>prune - wait"]
   APPS -->|applies| HL["household-ledger<br/>./apps/household-ledger<br/>prune - wait"]
   APPS -->|applies| IM["immich<br/>./apps/immich<br/>prune - wait"]
@@ -78,6 +79,7 @@ lives in its own namespace together with its secrets and storage.
 |--------------------|--------------------------------|-----------------------------|--------------------------------------|
 | dhs                | Db dump + scrape of the DHS box, over the tailnet | --                 | [link](./docs/dhs.md)                |
 | excalidash         | Whiteboards (Excalidraw)       | `draw.<app_domain>`         | [link](./docs/excalidash.md)         |
+| forgejo            | Issues, projects, GitHub mirrors | `git.<app_domain>`        | [link](./docs/forgejo.md)            |
 | glance             | Lab start page, release feed   | `dash.<app_domain>`         | [link](./docs/glance.md)             |
 | household-ledger   | Household expenses and balances | `ledger.<app_domain>`      | [link](./docs/household-ledger.md)   |
 | immich             | Photos: phone backup, faces, search | `photos.<app_domain>`  | [link](./docs/immich.md)             |

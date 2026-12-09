@@ -1,0 +1,13 @@
+# SQLite db, repos (mirrors included), attachments. On `fast`, as SQLite wants
+# a block device.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: forgejo-data
+  namespace: forgejo
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: fast
+  resources:
+    requests:
+      storage: 10Gi
