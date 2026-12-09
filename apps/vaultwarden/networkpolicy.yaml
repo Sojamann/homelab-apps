@@ -1,0 +1,31 @@
+# Allow-lists both ways; background in docs/src/networking.md
+# (#app-network-policies). In from the Gateway; out to DNS only. No server-side
+# internet: icons are loaded by the browser (ICON_SERVICE=duckduckgo), and no
+# SMTP or push relay is configured.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: vaultwarden
+  namespace: vaultwarden
+spec:
+  endpointSelector:
+    matchLabels:
+      app: vaultwarden
+  enableDefaultDeny:
+    ingress: true
+    egress: true
+  ingress:
+    # Web vault, API and the notifications websocket share the one port.
+    - fromEntities: [ingress]
+      toPorts:
+        - ports:
+            - { port: "8080", protocol: TCP }
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - { port: "53", protocol: UDP }
+            - { port: "53", protocol: TCP }

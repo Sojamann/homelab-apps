@@ -1,0 +1,29 @@
+# Allow-lists both ways; background in docs/src/networking.md
+# (#app-network-policies). In from the Gateway, out to DNS. Nothing else: no
+# SSO, no internet, no LAN.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kassenbuch
+  namespace: kassenbuch
+spec:
+  endpointSelector:
+    matchLabels:
+      app: kassenbuch
+  enableDefaultDeny:
+    ingress: true
+    egress: true
+  ingress:
+    - fromEntities: [ingress]
+      toPorts:
+        - ports:
+            - { port: "3000", protocol: TCP }
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - { port: "53", protocol: UDP }
+            - { port: "53", protocol: TCP }

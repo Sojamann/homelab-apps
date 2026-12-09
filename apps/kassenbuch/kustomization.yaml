@@ -6,3 +6,4 @@ resources:
   - storage.yaml
   - server.yaml
   - route.yaml
+  - networkpolicy.yaml

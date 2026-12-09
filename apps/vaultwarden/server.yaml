@@ -51,7 +51,7 @@ spec:
                   name: vaultwarden
                   key: admin-token
             - name: ICON_SERVICE
-              value: internal
+              value: duckduckgo
             # Envoy appends the client, so the fail2ban-style login limits
             # see the real IP.
             - name: IP_HEADER
