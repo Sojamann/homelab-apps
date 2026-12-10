@@ -30,7 +30,7 @@ spec:
         # Same image and env as main: migrate, break-glass user, Pocket ID
         # source -- config/setup.sh.
         - name: setup
-          image: codeberg.org/forgejo/forgejo:15.0.12-rootless
+          image: codeberg.org/forgejo/forgejo:15.0.13-rootless
           args: ["/bin/sh", "/setup/setup.sh"]
           envFrom: &envFrom
             - configMapRef:
@@ -56,7 +56,7 @@ spec:
               readOnly: true
       containers:
         - name: forgejo
-          image: codeberg.org/forgejo/forgejo:15.0.12-rootless
+          image: codeberg.org/forgejo/forgejo:15.0.13-rootless
           ports:
             - name: http
               containerPort: 3000
