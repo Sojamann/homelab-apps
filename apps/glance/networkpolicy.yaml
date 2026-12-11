@@ -1,0 +1,39 @@
+# Allow-lists both ways; background in docs/src/networking.md
+# (#app-network-policies). In from the Gateway, out to DNS and api.github.com
+# (the releases widget). Bookmarks and their icons are links the browser
+# loads; the pod never fetches them. A widget that fetches another source (a
+# monitor, a feed) needs its own rule here.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: glance
+  namespace: glance
+spec:
+  endpointSelector:
+    matchLabels:
+      app: glance
+  enableDefaultDeny:
+    ingress: true
+    egress: true
+  ingress:
+    - fromEntities: [ingress]
+      toPorts:
+        - ports:
+            - { port: "8080", protocol: TCP }
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - { port: "53", protocol: UDP }
+            - { port: "53", protocol: TCP }
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toFQDNs:
+        - matchName: api.github.com
+      toPorts:
+        - ports:
+            - { port: "443", protocol: TCP }

@@ -1,0 +1,36 @@
+# Allow-lists both ways; background in docs/src/networking.md
+# (#app-network-policies). Selects every pod in the namespace: today only the
+# dump CronJob's, which carry no stable label of their own. Nothing in
+# (`{}` matches no peer): VMAgent scrapes the proxy in `tailscale`, not this
+# namespace. Out to DNS and the tailscale egress proxy on 5432.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: dhs
+  namespace: dhs
+spec:
+  endpointSelector: {}
+  enableDefaultDeny:
+    ingress: true
+    egress: true
+  ingress:
+    - {}
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - { port: "53", protocol: UDP }
+            - { port: "53", protocol: TCP }
+    # `dhs` (egress.yaml) is an ExternalName for the operator's headless
+    # Service, so pg_dump dials the proxy pod itself.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: tailscale
+            tailscale.com/parent-resource-ns: dhs
+            tailscale.com/parent-resource: dhs
+      toPorts:
+        - ports:
+            - { port: "5432", protocol: TCP }

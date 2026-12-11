@@ -4,6 +4,7 @@ resources:
   - namespace.yaml
   - server.yaml
   - route.yaml
+  - networkpolicy.yaml
 # The name's hash suffix rolls the pod on every config change.
 configMapGenerator:
   - name: glance-config
