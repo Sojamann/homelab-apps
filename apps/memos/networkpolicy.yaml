@@ -1,7 +1,7 @@
 # Allow-lists both ways; background in docs/src/networking.md
-# (#app-network-policies). In from the Gateway, out to DNS and Pocket ID.
-# No internet: link-preview cards (fetched server-side, any host) fall back to
-# plain links; webhooks and AI are not configured.
+# (#app-network-policies). In from the Gateway, out to DNS, Pocket ID and the
+# internet minus private ranges on 80/443: link-preview cards are fetched
+# server-side from any host. The LAN, the cluster and OpenBao stay closed.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -37,3 +37,14 @@ spec:
       toPorts:
         - ports:
             - { port: "1411", protocol: TCP }
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 100.64.0.0/10
+      toPorts:
+        - ports:
+            - { port: "80", protocol: TCP }
+            - { port: "443", protocol: TCP }
