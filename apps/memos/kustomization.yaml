@@ -6,6 +6,7 @@ resources:
   - storage.yaml
   - server.yaml
   - route.yaml
+  - networkpolicy.yaml
 # Memos' declarative config (instance.json): applied on every start, and the API refuses
 # changes to what it declares -- these settings are git's, not the admin UI's.
 # `$${env:X}` is Flux's escape; memos sees `${env:X}` and reads the env var.

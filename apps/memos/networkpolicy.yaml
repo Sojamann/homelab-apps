@@ -1,0 +1,39 @@
+# Allow-lists both ways; background in docs/src/networking.md
+# (#app-network-policies). In from the Gateway, out to DNS and Pocket ID.
+# No internet: link-preview cards (fetched server-side, any host) fall back to
+# plain links; webhooks and AI are not configured.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: memos
+  namespace: memos
+spec:
+  endpointSelector:
+    matchLabels:
+      app: memos
+  enableDefaultDeny:
+    ingress: true
+    egress: true
+  ingress:
+    - fromEntities: [ingress]
+      toPorts:
+        - ports:
+            - { port: "5230", protocol: TCP }
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - { port: "53", protocol: UDP }
+            - { port: "53", protocol: TCP }
+    # Envoy checks egress through the Gateway against the route's backend:
+    # the Pocket ID pod on its pod port.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: pocket-id
+            app: pocket-id
+      toPorts:
+        - ports:
+            - { port: "1411", protocol: TCP }
