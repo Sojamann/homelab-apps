@@ -49,7 +49,7 @@ chart that defines its kind:
   another chart in this tier installs. The name predates the split and must
   not change -- renaming prunes the CNPG release, its CRDs, and every database.
 - `infrastructure-configs` -> `configs/`: CRs no app owns (scrape targets
-  outside the cluster, rules, dashboards). A CR an app owns belongs beside that
+  outside the cluster, rules, dashboards, the apps-tier network baseline). A CR an app owns belongs beside that
   app instead -- unless the app is itself in `controllers/`.
 
 | Name                  | Description       | Namespace        | Docs                         |

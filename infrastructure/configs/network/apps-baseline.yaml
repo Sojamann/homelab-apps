@@ -1,0 +1,31 @@
+# The apps-tier floor; background in docs/src/networking.md
+# (#app-network-policies). Selects every pod in a namespace labelled
+# `lab.network/default-deny: "true"` -- apps/kustomization.yaml stamps it on
+# everything the apps tier delivers. Default-deny both ways and no allow rules,
+# so a pod no app policy allows can do nothing, DNS included.
+#
+# egressDeny beats any allow, so no app reaches the LAN even with a sloppy
+# policy. CIDR rules never match pods, nodes or the kube-apiserver
+# (`policy-cidr-match-mode` unset), and traffic through the Gateway is checked
+# against the route's backend pod, so the pod CIDR and the VIP inside 10/8 are
+# untouched. A legitimate LAN need is a carve-out here, on purpose.
+#
+# Lives in infrastructure-configs, not apps: pruning an app or the apps tier
+# must never take the floor with it, and it is in place before any app pod.
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: apps-baseline
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:io.cilium.k8s.namespace.labels.lab.network/default-deny: "true"
+  enableDefaultDeny:
+    ingress: true
+    egress: true
+  egressDeny:
+    - toCIDRSet:
+        - cidr: 10.0.0.0/8
+        - cidr: 172.16.0.0/12
+        - cidr: 192.168.0.0/16
+        - cidr: 100.64.0.0/10
