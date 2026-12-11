@@ -2,7 +2,9 @@
 # (#app-network-policies). Selects every pod in a namespace labelled
 # `lab.network/default-deny: "true"` -- apps/kustomization.yaml stamps it on
 # everything the apps tier delivers. Default-deny both ways and no allow rules,
-# so a pod no app policy allows can do nothing, DNS included.
+# so a pod no app policy allows can do nothing, DNS included. The empty
+# `ingress`/`egress` rules (`{}` matches no peer) are the documented deny-all
+# form: a direction goes default-deny when a rule has a section for it.
 #
 # egressDeny beats any allow, so no app reaches the LAN even with a sloppy
 # policy. CIDR rules never match pods, nodes or the kube-apiserver
@@ -23,6 +25,10 @@ spec:
   enableDefaultDeny:
     ingress: true
     egress: true
+  ingress:
+    - {}
+  egress:
+    - {}
   egressDeny:
     - toCIDRSet:
         - cidr: 10.0.0.0/8
