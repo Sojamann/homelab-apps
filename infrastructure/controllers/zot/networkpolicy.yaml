@@ -1,0 +1,31 @@
+# Allow-lists both ways for the zot pod only; no namespace default-deny
+# (infrastructure). Background in docs/src/networking.md
+# (#app-network-policies). Pushes, the UI and the nodes' image pulls all come
+# in through the Gateway. Out to DNS only: no sync extension (no upstream
+# pulls), no metrics extension.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: zot
+  namespace: zot
+spec:
+  endpointSelector:
+    matchLabels:
+      app: zot
+  enableDefaultDeny:
+    ingress: true
+    egress: true
+  ingress:
+    - fromEntities: [ingress]
+      toPorts:
+        - ports:
+            - { port: "5000", protocol: TCP }
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - { port: "53", protocol: UDP }
+            - { port: "53", protocol: TCP }

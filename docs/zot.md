@@ -15,6 +15,7 @@ graph TD
     SEC -->|/etc/zot/auth| SRV
     CM -->|/etc/zot/config.json| SRV
     RT["HTTPRoute zot<br/>registry.&lt;app_domain&gt; - timeout 0s"] -->|backendRef| SVC
+    NP{{"CiliumNetworkPolicy zot"}} -.->|selects| SRV
   end
 
   BAO["OpenBao<br/>kv/zot/registry"] -.->|ClusterSecretStore openbao| ES

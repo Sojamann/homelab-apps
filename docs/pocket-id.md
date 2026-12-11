@@ -12,6 +12,7 @@ graph TD
     PVC[/"PVC pocket-id-state<br/>RWO - fast - 1Gi"/] -->|/app/data| SRV
     SEC -->|ENCRYPTION_KEY_FILE| SRV
     RT["HTTPRoute pocket-id<br/>login.&lt;app_domain&gt;"] -->|backendRef| SVC
+    NP{{"CiliumNetworkPolicy pocket-id"}} -.->|selects| SRV
   end
 
   BAO["OpenBao<br/>kv/pocket-id/app"] -.->|ClusterSecretStore openbao| ES

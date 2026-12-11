@@ -1,0 +1,31 @@
+# Allow-lists both ways for the Pocket ID pod only; no namespace default-deny
+# (infrastructure). Background in docs/src/networking.md
+# (#app-network-policies). Every client, in-cluster apps included, comes in
+# through the Gateway. Out to DNS only: no SMTP, no MaxMind key (no GeoLite
+# download), analytics off.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: pocket-id
+  namespace: pocket-id
+spec:
+  endpointSelector:
+    matchLabels:
+      app: pocket-id
+  enableDefaultDeny:
+    ingress: true
+    egress: true
+  ingress:
+    - fromEntities: [ingress]
+      toPorts:
+        - ports:
+            - { port: "1411", protocol: TCP }
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - { port: "53", protocol: UDP }
+            - { port: "53", protocol: TCP }

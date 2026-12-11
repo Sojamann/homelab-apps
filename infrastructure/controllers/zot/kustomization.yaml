@@ -6,6 +6,7 @@ resources:
   - storage.yaml
   - server.yaml
   - route.yaml
+  - networkpolicy.yaml
 # zot reads its config once at start; the hashed name rolls the pod on change.
 configMapGenerator:
   - name: zot
