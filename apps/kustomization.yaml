@@ -10,7 +10,6 @@ kind: Kustomization
 resources:
   - dhs.yaml
   - excalidash.yaml
-  - forgejo.yaml
   - glance.yaml
   - household-ledger.yaml
   - immich.yaml
