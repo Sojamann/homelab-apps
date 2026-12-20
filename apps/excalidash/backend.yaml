@@ -40,7 +40,7 @@ spec:
       # both as subPaths. Same image, so Renovate bumps both lines together.
       initContainers:
         - name: prepare
-          image: docker.io/zimengxiong/excalidash-backend:0.7.0
+          image: docker.io/zimengxiong/excalidash-backend:0.7.1
           command:
             - sh
             - -c
@@ -60,7 +60,7 @@ spec:
 
       containers:
         - name: backend
-          image: docker.io/zimengxiong/excalidash-backend:0.7.0
+          image: docker.io/zimengxiong/excalidash-backend:0.7.1
           ports:
             - name: http
               containerPort: 8000
