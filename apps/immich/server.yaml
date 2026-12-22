@@ -77,6 +77,10 @@ spec:
             - name: config
               mountPath: /config
               readOnly: true
+            # Upstream's v4 ask: re-downloadable data (first user: reverse
+            # geocoding), not state. Gone after a restart, as for ML's models.
+            - name: cache
+              mountPath: /cache
       volumes:
         - name: data
           persistentVolumeClaim:
@@ -84,6 +88,9 @@ spec:
         - name: config
           secret:
             secretName: immich-config
+        - name: cache
+          emptyDir:
+            sizeLimit: 5Gi
 ---
 apiVersion: v1
 kind: Service
