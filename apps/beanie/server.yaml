@@ -27,7 +27,7 @@ spec:
         - name: beanie
           # No `command`: the image starts server.js, which lets Home Assistant
           # book without an Origin header. `node build` would answer 403.
-          image: registry.${app_domain}/beanie:1.0.0
+          image: registry.${app_domain}/beanie:1.0.1
           ports:
             - name: http
               containerPort: 3000
