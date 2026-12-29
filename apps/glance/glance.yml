@@ -13,6 +13,10 @@ pages:
             groups:
               - title: Apps
                 links:
+                  - title: Beanie
+                    description: Coffee beans left
+                    icon: mdi:coffee
+                    url: https://beanie.${app_domain}
                   - title: ExcaliDash
                     description: Household whiteboards
                     icon: mdi:draw

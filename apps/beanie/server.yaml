@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: beanie
+  namespace: beanie
+spec:
+  replicas: 1
+  # SQLite has one writer.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: beanie
+  template:
+    metadata:
+      labels:
+        app: beanie
+    spec:
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+      containers:
+        - name: beanie
+          # No `command`: the image starts server.js, which lets Home Assistant
+          # book without an Origin header. `node build` would answer 403.
+          image: registry.${app_domain}/beanie:1.0.0
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            # Form actions are CSRF-checked against it.
+            - name: ORIGIN
+              value: https://beanie.${app_domain}
+
+          # /healthz runs a query, so it also covers the migrations applied on
+          # start.
+          startupProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 5
+            failureThreshold: 24
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 30
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 30
+            failureThreshold: 5
+
+          resources:
+            requests:
+              cpu: 20m
+              memory: 128Mi
+
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: beanie-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: beanie
+  namespace: beanie
+spec:
+  selector:
+    app: beanie
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http

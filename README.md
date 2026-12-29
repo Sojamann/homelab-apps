@@ -25,6 +25,7 @@ graph TD
   CFG -.->|dependsOn| INFRA
   APPS -.->|dependsOn| CFG
 
+  APPS -->|applies| BN["beanie<br/>./apps/beanie<br/>prune - wait"]
   APPS -->|applies| DH["dhs<br/>./apps/dhs<br/>prune - wait"]
   APPS -->|applies| EX["excalidash<br/>./apps/excalidash<br/>prune - wait"]
   APPS -->|applies| GL["glance<br/>./apps/glance<br/>prune - wait"]
@@ -76,6 +77,7 @@ lives in its own namespace together with its secrets and storage.
 
 | Name               | Description                    | Domain                      | Docs                                 |
 |--------------------|--------------------------------|-----------------------------|--------------------------------------|
+| beanie             | Coffee bean tracker            | `beanie.<app_domain>`       | [link](./docs/beanie.md)             |
 | dhs                | Db dump + scrape of the DHS box, over the tailnet | --                 | [link](./docs/dhs.md)                |
 | excalidash         | Whiteboards (Excalidraw)       | `draw.<app_domain>`         | [link](./docs/excalidash.md)         |
 | glance             | Lab start page, release feed   | `dash.<app_domain>`         | [link](./docs/glance.md)             |
